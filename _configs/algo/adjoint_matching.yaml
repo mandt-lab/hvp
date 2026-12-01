@@ -1,0 +1,20 @@
+# Adjoint Matching (Domingo-Enrich et al., ICLR 2025) baseline.
+# Sampler: algos/adjoint_matching.py
+# Trainer: train_scripts/inverse_problems/diffusion/train_adjoint_matching.py
+# The control network (architecture, optimizer, EMA, step counts) is configured
+# through the `controller` group, as for the AHVP per-step policy; its input is
+# [x_t, A^+ y], so set controller.model.in_channels=6.
+name: "adjoint_matching"
+is_conditional: True
+eta: 1.0          # inference stochasticity; 1.0 = the DDPM transitions used in training
+init_xT: "guided" # same initialisation as AHVP
+target_form: euler # euler: AM App. E.4 Euler-Maruyama loss (paper default; better on FFHQ SR4 at 8 steps);
+                   # ddpm: loss consistent with the exact DDPM kernel (control off on the final, noiseless
+                   # step; under-fits the measurements at 8 steps with w_terminal=50)
+use_ema: true     # sample with the EMA controller weights (as every baseline)
+train:
+  eta: 1.0          # rollout noise during fine-tuning; AM needs the memoryless (DDPM) transitions
+  w_terminal: 50.0  # reward r(x) = -w_terminal * ||y - A(x)||^2, as AHVP's terminal cost; the target is the
+                    # tempered posterior p_base(x) exp(r(x)) (sigma_y = 0.01 would need 1 / (2 sigma_y^2) = 5000)
+  lct: null         # loss clipping threshold (AM App. G.3, min(LCT, term)); null disables
+  init_scheme: "guided"

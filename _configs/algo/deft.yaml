@@ -1,0 +1,47 @@
+# DEFT (Denker et al., 2024) baseline.
+# Sampler: algos/deft.py
+# Trainer: train_scripts/inverse_problems/diffusion/train_deft.py
+# Defaults follow the official implementation (https://github.com/alexdenker/DEFT).
+name: "deft"
+is_conditional: True
+eta: 0.0          # DDIM eta at inference (DEFT samples with eta=0)
+init_xT: "guided" # same initialisation as AHVP
+use_ema: true     # sample with the EMA h-transform weights
+ckpt: ""          # checkpoint written by train_deft.py
+htransform:
+  _target_: models.deft_htransform.DEFTHTransform
+  image_size: 256
+  in_channels: 9  # 9 = [x_t, x0hat, grad]; 13 for inpainting = [x_t, x0hat, y, mask, grad]
+  out_channels: 3
+  num_channels: 64
+  num_res_blocks: 1
+  attention_resolutions: "32,16"
+  channel_mult: ""
+  num_heads: 4
+  num_head_channels: 16
+  use_scale_shift_norm: true
+  resblock_updown: true
+  dropout: 0.0
+  use_checkpoint: false
+  use_fp16: false
+  init_scaling_bias: 0.001
+  use_residual: true
+train:
+  num_train_steps: 12500  # DEFT: 200 epochs at batch 16 (12.5k steps for 1k images)
+  optimizer:
+    name: adam
+    lr: 5e-4
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1e-08
+      weight_decay: 0.0
+  lr_annealing: true      # linear decay of the learning rate to 0
+  ema_decay: 0.999
+  ema_start: 400          # copy the weights into the EMA until this step
+  ema_every: 10           # then update the EMA every this many steps
+  t_max: null             # train on t ~ U{0, ..., t_max-1}; null = exp.t_end (the sampling range)
+  clip_grad: false
+  max_grad_norm: 1.0
+  log_freq: 10
+  save_freq: 500
+  load_from_ckpt: ""      # "latest", "best" or a path, to resume

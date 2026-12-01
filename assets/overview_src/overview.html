@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AHVP overview animation</title>
+<!-- Source of assets/overview.gif. Open in a browser to preview (it plays on a loop);
+     run `node capture.mjs` and `node encode.mjs` to rebuild the GIF. -->
+<link rel="stylesheet" href="node_modules/katex/dist/katex.min.css">
+<script src="node_modules/katex/dist/katex.min.js"></script>
+<script src="images.js"></script>
+<style>
+  /* palette of the paper's method diagram (tex/assets/method_diagram.tex) */
+  :root {
+    --ink: #2E2E2E; --gray: #8C8C8C;
+    --plum: #A8327A; --plum-d: #862862;
+    --rust: #C4502F; --rust-bg: #FBECE6;
+    --indigo: #4B44B0; --indigo-bg: #EEEDF8;
+    --dur: .6s;
+  }
+  html, body { margin: 0; background: #fff; }
+  #fig { margin: 0; width: 1154px; padding: 16px 22px 14px; background: #fff;
+         font-family: KaTeX_Main, "Times New Roman", serif; color: var(--ink); }
+  #stage { position: relative; width: 1154px; height: 372px; }
+  #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #stage.instant, #stage.instant * { transition: none !important; }
+
+  .fade { opacity: 0; transition: opacity var(--dur) var(--d, 0s); }
+  .fade.on { opacity: 1; }
+
+  .arr .line { fill: none; stroke: var(--c, var(--ink)); stroke-width: 1.7; stroke-linejoin: round;
+               stroke-dasharray: 1; stroke-dashoffset: 1;
+               transition: stroke-dashoffset var(--dur) cubic-bezier(.4, 0, .2, 1) var(--d, 0s); }
+  .arr .head { fill: var(--c, var(--ink)); opacity: 0; transition: opacity .2s calc(var(--d, 0s) + var(--dur) * .7); }
+  .arr.on .line { stroke-dashoffset: 0; }
+  .arr.on .head { opacity: 1; }
+
+  .plus circle { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+  .plus path { stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+  .dots circle { fill: var(--gray); }
+  .junction { fill: var(--plum-d); }
+  .bracket { fill: none; stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1;
+             transition: stroke-dashoffset var(--dur) cubic-bezier(.4, 0, .2, 1) var(--d, 0s); }
+
+  .node { position: absolute; box-sizing: border-box; border-radius: 50%; overflow: hidden;
+          border: 2px solid var(--ink); background: #fff; --halo: rgba(196, 80, 47, .24);
+          opacity: 0; transform: scale(.8);
+          transition: opacity var(--dur) var(--d, 0s), transform var(--dur) cubic-bezier(.3, 1.4, .5, 1) var(--d, 0s),
+                      box-shadow .5s var(--d, 0s); }
+  .node.on { opacity: 1; transform: none; }
+  .node.cur { box-shadow: 0 0 0 7px var(--halo); }
+  .node canvas { display: block; width: 100%; height: 100%; }
+  .node.y { border-color: var(--plum); --halo: rgba(168, 50, 122, .22); }
+  .node.u { border: 2.5px solid var(--rust); }
+  .node.init { --halo: rgba(75, 68, 176, .26); }
+
+  .box { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box;
+         display: flex; flex-direction: column; align-items: center; justify-content: center;
+         border: 2.4px solid var(--ink); border-radius: 10px; background: #fff;
+         font-size: 16px; line-height: 1.15; text-align: center; white-space: nowrap; }
+  .box .katex { font-size: 1.08em; }
+  .box.enc { border-color: var(--indigo); background: var(--indigo-bg); }
+  .box.pol { border-color: var(--rust); background: var(--rust-bg); }
+  .box.den { border: 1.8px dashed var(--gray); background: #F4F4F4; font-size: 14px; }
+  #stage .box.den svg { position: absolute; inset: -12px -12px auto auto; width: 22px; height: 22px; }
+
+  .lab { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 20px; line-height: 1; }
+  .lab.left { transform: translate(0, -50%); }
+  .lab.small { font-size: 17.5px; }
+  .lab.u { color: var(--rust); }
+  .lab.y { color: var(--plum-d); }
+  .lab.y i { font-family: KaTeX_Main, serif; font-style: italic; font-size: 16px; margin-left: 5px; }
+  .lab.title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 15px; }
+  .lab.title span { font-weight: 400; }
+  .lab.title i { font-family: KaTeX_Math, serif; font-size: 1.1em; }
+
+  figcaption { display: flex; align-items: baseline; gap: 18px; margin-top: 10px; padding-top: 12px;
+               border-top: 1px solid #E3DAD5; min-height: 34px; font-size: 22px; line-height: 1.35; }
+  #k { font-family: Menlo, ui-monospace, monospace; font-size: 15px; color: var(--rust); white-space: nowrap; }
+  #cap .katex { font-size: 1.02em; }
+</style>
+</head>
+<body>
+<figure id="fig">
+  <div id="stage"></div>
+  <figcaption><span id="k"></span><span id="cap"></span></figcaption>
+</figure>
+<script src="overview.js"></script>
+</body>
+</html>

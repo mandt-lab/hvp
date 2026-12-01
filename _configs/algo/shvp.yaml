@@ -1,0 +1,21 @@
+name: "shvp"
+is_conditional: True
+denoise: False
+eta: 0.0
+u_lr: 1e-4 #needs tuning
+u_lr_scheduler: "linear" #const or linear
+M: 3 #num opt steps for u
+sdedit: False #for ddim
+w_terminal: 50.0
+w_control: ddim #or ddim or ddpm
+w_score: ddim #reddiff_<func> or ddim or ddpm
+init_xT: "guided"
+init_control: "amortized" # Options: zero, random, causal-zero, causal-random, amortized
+plot_u: False
+use_ema: false
+noise_mult: 0.05
+condition_y: true
+condition_u: true
+combine_fn:
+  name: "additive" #possible values: additive, elementwise, etc.
+  gamma_t: 1.0 #u_t strength

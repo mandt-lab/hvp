@@ -1,0 +1,14 @@
+{
+  "name": "ahvp-overview-animation",
+  "private": true,
+  "description": "Builds assets/overview.gif: npm install && npm run build (needs Google Chrome; set CHROME to its path if it is not the macOS default)",
+  "scripts": {
+    "build": "node capture.mjs frames 1.5 && node encode.mjs frames ../overview.gif"
+  },
+  "dependencies": {
+    "gifenc": "^1.0.3",
+    "katex": "^0.19.1",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

@@ -1,0 +1,40 @@
+load_from_ckpt: ""
+type: ""
+model:
+  _target_: models.guided_diffusion.script_util.create_dit_model
+  image_size: 256
+  embed_dim: 512
+  num_dit_blocks: 4
+  in_channels: 3
+  out_channels: 3
+  num_heads: 4
+  patch_size: 2
+  dropout: 0.0
+  mlp_ratio: 4.0
+  class_cond: false
+  num_classes: null  # Label embedding size when class_cond is set; the class
+                     # guided trainer fills it in from dataset.num_classes.
+  use_checkpoint: false
+  use_fp16: false
+  ckpt: ""
+train:
+  num_train_steps: 5000
+  optimizer:
+    name: adam
+    lr: 1e-4
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1e-08
+      weight_decay: 0.0
+  lr_schedule: none
+  log_freq: 10
+  save_freq: 10
+  use_ema: true
+  sigma_y: 0.005
+  w_terminal: 1.0
+  w_control: 1.0
+  init_scheme: guided  # guided: noised pseudoinverse at exp.t_end; random: N(0, I)
+  cutoff_steps: 10     # backpropagate through at most this many sampling steps
+  ema_decay: 0.9999
+  clip_grad: false
+  max_grad_norm: 1.0

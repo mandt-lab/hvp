@@ -1,0 +1,16 @@
+# Multi-task degradation: one policy amortized over several tasks.
+#
+# `name` is a `-` separated list of task names and is normally set from the launch
+# script. Task ids follow that order, so `bicubic4-hdr` maps SR4 -> 0 and HDR -> 1.
+#
+# This file carries the union of the parameters the individual operators read, since
+# a multi-task run mixes operator families in one config:
+#   factor       read by a bare "bicubic" entry (a name like bicubic4 carries its own)
+#   alpha, beta  read by "hdr":  y = clip(alpha * x + beta, -1, 1)
+name: "bicubic4-hdr"
+factor: 4
+alpha: 2.0
+beta: 0.0
+noise: #n in A(x) + n
+  name: none
+  sigma: none

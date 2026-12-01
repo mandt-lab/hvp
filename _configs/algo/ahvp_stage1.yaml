@@ -1,0 +1,6 @@
+name: "ahvp_stage1"
+is_conditional: True
+condition_y: True
+use_ema: false
+eta: 0.0
+init_scheme: guided

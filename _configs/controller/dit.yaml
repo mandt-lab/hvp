@@ -1,0 +1,69 @@
+type: stochastic_explicit
+load_from_ckpt: ""
+model:
+  _target_: models.guided_diffusion.script_util.create_dit_model
+  image_size: 256
+  embed_dim: 32
+  num_dit_blocks: 1
+  in_channels: 3
+  out_channels: 3
+  num_heads: 1
+  patch_size: 2
+  dropout: 0.0
+  mlp_ratio: 4.0
+  class_cond: false
+  num_classes: null  # Label embedding size when class_cond is set; the class
+                     # guided trainer fills it in from dataset.num_classes.
+  num_tasks: null  # Number of degradation tasks for a task conditioned policy (null = off)
+  text_dim: null   # Text embedding dim for a prompt conditioned policy (null = off);
+                   # the text guided trainer fills it in from the CLIP encoder.
+  use_checkpoint: false
+  use_fp16: false
+  ckpt: ""
+train:
+  ut_guidance_location: "all"
+  ut_guidance_start: 350
+  ut_guidance_end: 750
+  num_train_steps: 5000
+  eta: 0.0
+  w_score: ddim
+  w_control: ddim
+  w_terminal: 50
+  gamma: 1.0
+  optimizer:
+    name: adam
+    lr: 1e-4
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1e-08
+      weight_decay: 0.0
+  lr_schedule: none
+  # Periodic sample grids written to <exp.root>/<exp.name>/debug_images
+  log_debug_images: true
+  log_debug_images_freq: 10
+  condition_y: true
+  condition_u: false
+  init_scheme: guided
+  sigma_y: 0.005
+  log_freq: 10
+  save_freq: 10
+  use_ema: true
+  ema_decay: 0.9999
+  clip_grad: false
+  max_grad_norm: 1.0
+  noise_mult: 0.1
+  per_t: false
+  use_latent_policy_init: false
+  latent_policy_use_ema: false
+  # Multi-task (task conditioned) policy training. Tasks come from a `-` separated
+  # deg.name (e.g. deg.name=sr4-sr8). One task is drawn
+  # per training step and applied to the whole batch.
+  # Average each cost over its own dimension instead of summing, so the score,
+  # control and terminal terms share a per element scale and no task with a wider
+  # measurement space dominates. Changes the scale of the w_* weights: retune them.
+  mean_losses: false
+  # Terminal weight per task, as a list in deg.name order (e.g. [3.125, 1.0]).
+  # How hard a measurement constraint is to satisfy differs per operator, so tasks
+  # generally want different weights. Leave null to use the scalar w_terminal for
+  # every task.
+  w_terminal_per_task: null

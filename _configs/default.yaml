@@ -1,0 +1,3 @@
+defaults:
+  - _self_
+  - ffhq256_uncond

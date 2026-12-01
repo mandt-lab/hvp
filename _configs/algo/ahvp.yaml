@@ -1,0 +1,19 @@
+name: "ahvp"
+is_conditional: True
+condition_y: True
+condition_u: False
+denoise: False
+eta: 0.0
+sdedit: False #for ddim
+init_xT: "random"
+gamma: 1.0
+use_ema: false
+noise_mult: 0.1
+ut_guidance_location: "all"
+ut_guidance_start: 350
+ut_guidance_end: 750
+use_latent_policy_init: False
+# Which degradation a task conditioned (multi-task) policy should solve. Must be
+# the index of this degradation in the `-` separated deg.name used at training
+# time. Leave null for single task controllers.
+task_id: null
